@@ -1,0 +1,14 @@
+# Compiled binaries
+server.exe
+*.exe
+*.o
+
+# Generated database (recreated by build.bat from seed.sql)
+db/movies.db
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Editor folders
+.vscode/
