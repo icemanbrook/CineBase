@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineBase</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0a0a0f;
+  --surface:  #12121a;
+  --card:     #16161f;
+  --border:   #ffffff0f;
+  --accent:   #f0a500;
+  --accent2:  #e05555;
+  --text:     #eeeaf2;
+  --muted:    #6b6880;
+  --romance:  #e8607a;
+  --action:   #f0a500;
+  --thriller: #7c6af7;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 3rem;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(16px);
+  z-index: 100;
+  gap: 2rem;
+}
+
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.logo span { color: var(--accent); }
+
+.search-wrap {
+  flex: 1;
+  max-width: 480px;
+  position: relative;
+}
+.search-wrap input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .65rem 1rem .65rem 2.8rem;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: .9rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap input::placeholder { color: var(--muted); }
+.search-wrap .si {
+  position: absolute;
+  left: .9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+/* ── GENRE TABS ── */
+.genre-bar {
+  display: flex;
+  gap: .5rem;
+  padding: 1rem 3rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.genre-bar::-webkit-scrollbar { display: none; }
+
+.tab {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: .45rem 1.2rem;
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  font-size: .78rem;
+  font-weight: 500;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.tab:hover { color: var(--text); border-color: #444; }
+.tab.active-all      { background: var(--accent);   color: #000; border-color: var(--accent); }
+.tab.active-Romance  { background: var(--romance);  color: #fff; border-color: var(--romance); }
+.tab.active-Action   { background: var(--action);   color: #000; border-color: var(--action); }
+.tab.active-Thriller { background: var(--thriller); color: #fff; border-color: var(--thriller); }
+
+/* ── MAIN ── */
+main { padding: 2.5rem 3rem; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.section-count {
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+/* ── GRID ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.4rem;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .22s ease, border-color .22s, box-shadow .22s;
+  animation: fadeUp .4s ease both;
+}
+.card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(240,165,0,.35);
+  box-shadow: 0 16px 40px rgba(0,0,0,.5);
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.card-poster {
+  width: 100%;
+  aspect-ratio: 2/3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.card-poster-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4rem;
+  opacity: .12;
+}
+.poster-romance  { background: linear-gradient(145deg, #2a1020, #1a0a18); }
+.poster-action   { background: linear-gradient(145deg, #1a1000, #201400); }
+.poster-thriller { background: linear-gradient(145deg, #0e0a20, #100818); }
+
+.card-emoji { position: relative; z-index: 1; font-size: 2.8rem; }
+
+.card-badge {
+  position: absolute;
+  top: .6rem;
+  right: .6rem;
+  background: rgba(0,0,0,.8);
+  border: 1px solid rgba(240,165,0,.4);
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 600;
+  padding: .2rem .5rem;
+  border-radius: 4px;
+  z-index: 2;
+}
+
+.genre-pip {
+  position: absolute;
+  bottom: .6rem;
+  left: .6rem;
+  font-size: .62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: .18rem .5rem;
+  border-radius: 3px;
+  z-index: 2;
+}
+.pip-Romance  { background: rgba(232,96,122,.2); color: var(--romance); border: 1px solid rgba(232,96,122,.3); }
+.pip-Action   { background: rgba(240,165,0,.2);  color: var(--action);  border: 1px solid rgba(240,165,0,.3); }
+.pip-Thriller { background: rgba(124,106,247,.2);color: var(--thriller);border: 1px solid rgba(124,106,247,.3); }
+
+.card-body { padding: .9rem; }
+.card-title {
+  font-weight: 600;
+  font-size: .9rem;
+  line-height: 1.3;
+  margin-bottom: .4rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-meta {
+  font-size: .75rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ── STATES ── */
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 5rem 0;
+  color: var(--muted);
+}
+.empty .big { font-size: 3.5rem; margin-bottom: .8rem; }
+.empty p { font-size: .95rem; }
+
+.loading-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.4rem;
+}
+.skeleton {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  animation: pulse 1.5s ease infinite;
+}
+.sk-poster { aspect-ratio: 2/3; background: #1a1a25; }
+.sk-body { padding: .9rem; }
+.sk-line { height: 12px; background: #1e1e2e; border-radius: 4px; margin-bottom: .5rem; }
+.sk-line.short { width: 60%; }
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .6; }
+}
+
+/* ── MODAL ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.88);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  backdrop-filter: blur(6px);
+}
+.overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: fadeUp .3s ease;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a3a transparent;
+}
+
+.modal-hero {
+  padding: 2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 1.8rem;
+  align-items: flex-start;
+}
+
+.modal-icon {
+  width: 90px;
+  height: 130px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  flex-shrink: 0;
+}
+
+.modal-info { flex: 1; min-width: 0; }
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: .6rem;
+}
+.modal-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-bottom: 1rem;
+  align-items: center;
+}
+.meta-chip {
+  font-size: .75rem;
+  padding: .25rem .7rem;
+  border-radius: 100px;
+  font-weight: 500;
+}
+.chip-rating { background: rgba(240,165,0,.15); color: var(--accent); border: 1px solid rgba(240,165,0,.3); }
+.chip-year   { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+.chip-dur    { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+.chip-genre-Romance  { background: rgba(232,96,122,.15); color: var(--romance); border: 1px solid rgba(232,96,122,.3); }
+.chip-genre-Action   { background: rgba(240,165,0,.15);  color: var(--action);  border: 1px solid rgba(240,165,0,.3); }
+.chip-genre-Thriller { background: rgba(124,106,247,.15);color: var(--thriller);border: 1px solid rgba(124,106,247,.3); }
+
+.modal-plot {
+  color: #9e9ab0;
+  line-height: 1.75;
+  font-size: .9rem;
+}
+
+.modal-close {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  flex-shrink: 0;
+  transition: all .2s;
+  margin-left: auto;
+  align-self: flex-start;
+}
+.modal-close:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.modal-body { padding: 1.8rem 2rem; }
+
+.section-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: .8rem;
+  font-weight: 600;
+}
+
+/* Cast */
+.cast-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1.8rem;
+}
+.cast-chip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: .3rem .8rem;
+  border-radius: 100px;
+  font-size: .8rem;
+  color: var(--text);
+}
+
+/* Director */
+.director-row {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-bottom: 1.8rem;
+}
+.director-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+.director-name { font-size: .88rem; font-weight: 500; }
+.director-role { font-size: .75rem; color: var(--muted); }
+
+/* Rating bar */
+.rating-display {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+.rating-number {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.rating-sub { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+.stars { display: flex; gap: 3px; }
+.star { font-size: 1.1rem; }
+
+/* Reviews */
+.reviews-list { display: flex; flex-direction: column; gap: .9rem; }
+.review-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .5rem;
+}
+.review-author { font-size: .85rem; font-weight: 600; }
+.review-stars { display: flex; gap: 2px; }
+.review-star { font-size: .8rem; }
+.review-body { font-size: .83rem; color: #9e9ab0; line-height: 1.6; }
+
+.no-reviews { color: var(--muted); font-size: .85rem; font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Cine<span>Base</span></div>
+  <div class="search-wrap">
+    <span class="si">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search movies, directors...">
+  </div>
+</header>
+
+<div class="genre-bar" id="genreBar">
+  <button class="tab active-all" data-genre="all" onclick="switchTab(this,'all','All')">All</button>
+</div>
+
+<main>
+  <div class="section-header">
+    <div class="section-title" id="sectionTitle">Popular Movies</div>
+    <div class="section-count" id="sectionCount"></div>
+  </div>
+  <div id="grid"></div>
+</main>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-hero">
+      <div class="modal-icon" id="mIcon"></div>
+      <div class="modal-info">
+        <div class="modal-title" id="mTitle"></div>
+        <div class="modal-meta-row" id="mMeta"></div>
+        <div class="modal-plot" id="mPlot"></div>
+      </div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="section-label">Director</div>
+      <div class="director-row" id="mDirector"></div>
+
+      <div class="section-label">Cast</div>
+      <div class="cast-list" id="mCast"></div>
+
+      <div class="section-label">Rating</div>
+      <div class="rating-display" id="mRating"></div>
+
+      <div class="section-label">Reviews</div>
+      <div class="reviews-list" id="mReviews"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080';
+const EMOJI = { Romance:'💕', Action:'⚔️', Thriller:'🔪' };
+const posterClass = g => `poster-${g}`;
+const pipClass    = g => `pip-${g}`;
+const genreChip   = g => `chip-genre-${g}`;
+
+// ── fetch ──────────────────────────────────────────────
+async function api(url) {
+  try { const r = await fetch(url); return await r.json(); }
+  catch { return null; }
+}
+
+// ── render skeletons ───────────────────────────────────
+function showSkeleton() {
+  const g = document.getElementById('grid');
+  g.className = 'loading-grid';
+  g.innerHTML = Array(10).fill(`
+    <div class="skeleton">
+      <div class="sk-poster"></div>
+      <div class="sk-body">
+        <div class="sk-line"></div>
+        <div class="sk-line short"></div>
+      </div>
+    </div>`).join('');
+}
+
+// ── render cards ───────────────────────────────────────
+function renderMovies(movies) {
+  const g = document.getElementById('grid');
+  g.className = 'grid';
+  document.getElementById('sectionCount').textContent =
+    movies && movies.length ? `${movies.length} titles` : '';
+
+  if (!movies || !movies.length) {
+    g.innerHTML = `<div class="empty">
+      <div class="big">🎬</div>
+      <p>No movies found</p>
+    </div>`;
+    return;
+  }
+  g.innerHTML = movies.map((m, i) => `
+    <div class="card" style="animation-delay:${i*35}ms" onclick="openModal(${m.id})">
+      <div class="card-poster ${posterClass(m.genre)}">
+        <div class="card-poster-bg">${EMOJI[m.genre]||'🎬'}</div>
+        <div class="card-emoji">${EMOJI[m.genre]||'🎬'}</div>
+        <div class="card-badge">★ ${m.rating.toFixed(1)}</div>
+        <div class="genre-pip ${pipClass(m.genre)}">${m.genre}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${m.title}</div>
+        <div class="card-meta">
+          <span>${m.year}</span>
+          <span>${m.duration} min</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ── modal ──────────────────────────────────────────────
+async function openModal(id) {
+  const m = await api(`${API}/api/movies/${id}`);
+  if (!m || m.error) return;
+
+  const emoji = EMOJI[m.genre] || '🎬';
+
+  document.getElementById('mIcon').className = `modal-icon ${posterClass(m.genre)}`;
+  document.getElementById('mIcon').textContent = emoji;
+
+  document.getElementById('mTitle').textContent = m.title;
+
+  document.getElementById('mMeta').innerHTML = `
+    <span class="meta-chip chip-rating">★ ${m.rating.toFixed(1)} / 10</span>
+    <span class="meta-chip chip-year">${m.year}</span>
+    <span class="meta-chip chip-dur">⏱ ${m.duration} min</span>
+    <span class="meta-chip ${genreChip(m.genre)}">${m.genre}</span>`;
+
+  document.getElementById('mPlot').textContent = m.plot;
+
+  // Director
+  document.getElementById('mDirector').innerHTML = `
+    <div class="director-avatar">🎬</div>
+    <div>
+      <div class="director-name">${m.director}</div>
+      <div class="director-role">Director</div>
+    </div>`;
+
+  // Cast
+  const castMembers = m.cast.split(',').map(c => c.trim()).filter(Boolean);
+  document.getElementById('mCast').innerHTML =
+    castMembers.map(c => `<span class="cast-chip">${c}</span>`).join('');
+
+  // Rating stars
+  const filled = Math.round(m.rating / 2);
+  const stars = Array(5).fill(0).map((_,i) =>
+    `<span class="star">${i < filled ? '★' : '☆'}</span>`).join('');
+  document.getElementById('mRating').innerHTML = `
+    <div>
+      <div class="rating-number">${m.rating.toFixed(1)}</div>
+      <div class="rating-sub">out of 10</div>
+    </div>
+    <div class="stars">${stars}</div>`;
+
+  // Reviews
+  const rev = m.reviews || [];
+  document.getElementById('mReviews').innerHTML = rev.length
+    ? rev.map(r => {
+        const rs = Array(5).fill(0).map((_,i) =>
+          `<span class="review-star">${i < r.stars ? '★' : '☆'}</span>`).join('');
+        return `<div class="review-card">
+          <div class="review-header">
+            <span class="review-author">${r.author}</span>
+            <div class="review-stars">${rs}</div>
+          </div>
+          <div class="review-body">${r.body}</div>
+        </div>`;
+      }).join('')
+    : `<div class="no-reviews">No reviews yet for this title.</div>`;
+
+  document.getElementById('overlay').classList.add('open');
+}
+
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('overlay').onclick = e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+};
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+// ── genre tabs ─────────────────────────────────────────
+let activeGenre = 'all';
+
+function switchTab(btn, genre, label) {
+  document.querySelectorAll('.tab').forEach(t => t.className = 'tab');
+  btn.classList.add(genre === 'all' ? 'active-all' : `active-${label}`);
+  activeGenre = genre;
+  document.getElementById('sectionTitle').textContent =
+    genre === 'all' ? 'Popular Movies' : `${label} Movies`;
+  showSkeleton();
+  if (genre === 'all') {
+    api(`${API}/api/movies/popular`).then(renderMovies);
+  } else {
+    api(`${API}/api/movies/genre/${genre}`).then(renderMovies);
+  }
+}
+
+async function loadGenres() {
+  const genres = await api(`${API}/api/genres`);
+  if (!genres) return;
+  const bar = document.getElementById('genreBar');
+  genres.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'tab';
+    btn.dataset.genre = g;
+    btn.textContent = g;
+    btn.onclick = () => switchTab(btn, g.toLowerCase(), g);
+    bar.appendChild(btn);
+  });
+}
+
+// ── search ─────────────────────────────────────────────
+let timer;
+document.getElementById('searchInput').addEventListener('input', e => {
+  clearTimeout(timer);
+  const q = e.target.value.trim();
+  timer = setTimeout(() => {
+    if (!q) {
+      document.getElementById('sectionTitle').textContent = 'Popular Movies';
+      showSkeleton();
+      api(`${API}/api/movies/popular`).then(renderMovies);
+      return;
+    }
+    document.getElementById('sectionTitle').textContent = `Results for "${q}"`;
+    showSkeleton();
+    api(`${API}/api/movies/search?q=${encodeURIComponent(q)}`).then(renderMovies);
+  }, 280);
+});
+
+// ── init ───────────────────────────────────────────────
+loadGenres();
+showSkeleton();
+api(`${API}/api/movies/popular`).then(renderMovies);
+</script>
+</body>
+</html>
